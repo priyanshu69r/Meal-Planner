@@ -1,3 +1,5 @@
+import Plate from "../Plate.jsx";
+import Exclusions from "../Exclusions.jsx";
 import Cloud from "../Cloud.jsx";
 import React, { useState } from "react";
 import { diets } from "../food.mjs";
@@ -59,7 +61,7 @@ function Profile({ profile, onSave }) {
     const values = Object.fromEntries(new FormData(event.currentTarget));
     for (const field in fields) values[field] = Number(values[field]);
     try {
-      onSave(values);
+      onSave({ ...values, excluded: profile.excluded ?? [] });
       document.getElementById("plan").scrollIntoView();
     } catch (e) {
       setError(e.message);
@@ -180,7 +182,7 @@ function Meal({ meal, index, onSwap }) {
           onClick={() => setOpen(!open)}
         >
           <span className="art" aria-hidden="true">
-            {["🌅", "☀️", "☕", "🌙"][index]}
+            <Plate ingredients={meal.ingredients} />
           </span>
           <span>
             <em>{slots[index]}</em>
@@ -194,7 +196,8 @@ function Meal({ meal, index, onSwap }) {
         <button
           className="swap"
           aria-label={"Swap " + slots[index]}
-          title="Swap meal"
+          disabled={!meal.canSwap}
+          title={meal.canSwap ? "Swap meal" : "No other matching meal"}
           onClick={onSwap}
         >
           <Icon name="swap" />
@@ -315,18 +318,37 @@ export default function App() {
               {profile.diet} · {profile.goal} · {fmt(calories)} kcal/day
             </div>
           </div>
-          <a className="edit" href="#settings">
-            Edit preferences
-          </a>
-          {shopping ? (
-            <button onClick={() => window.print()}>Print list</button>
-          ) : (
-            <button onClick={() => regenerate(profile, example)}>
-              <Icon name="shuffle" />
-              Shuffle week
-            </button>
-          )}
+          <div className="heroArt" aria-hidden="true">
+            <Plate ingredients={current.meals[1].ingredients} />
+          </div>
+          <div className="actions">
+            <Exclusions
+              selected={profile.excluded}
+              apply={(excluded) =>
+                regenerate({ ...profile, excluded }, example)
+              }
+            />
+            <a className="edit" href="#settings">
+              Edit preferences
+            </a>
+            {shopping ? (
+              <button onClick={() => window.print()}>Print list</button>
+            ) : (
+              <button onClick={() => regenerate(profile, example)}>
+                <Icon name="shuffle" />
+                Shuffle week
+              </button>
+            )}
+          </div>
         </section>
+        {profile.excluded?.length > 0 && (
+          <div className="excluded">
+            <strong>Excluded this week</strong>
+            {profile.excluded.map((item) => (
+              <span key={item}>{item}</span>
+            ))}
+          </div>
+        )}
         {warning && <p role="alert">{warning}</p>}
         <div className="workspace">
           <aside id="settings">
@@ -340,7 +362,11 @@ export default function App() {
               }}
             />
             <Profile
-              key={JSON.stringify(profile) + example + resetId}
+              key={
+                JSON.stringify({ ...profile, excluded: undefined }) +
+                example +
+                resetId
+              }
               profile={profile}
               onSave={regenerate}
             />
@@ -391,13 +417,13 @@ export default function App() {
               <div aria-live="polite">
                 {current.meals.map((meal, i) => (
                   <Meal
-                    key={day + meal.name}
+                    key={day + i + meal.name}
                     meal={meal}
                     index={i}
                     onSwap={() =>
                       update({
                         ...state,
-                        week: swap(week, day, i, profile.diet),
+                        week: swap(week, day, i, profile),
                       })
                     }
                   />

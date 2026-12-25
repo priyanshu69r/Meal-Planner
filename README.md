@@ -24,3 +24,7 @@ This is a planning example for adults. It does not assess individual medical nee
 Apply the migration in `supabase/migrations` to a Supabase project with email/password authentication. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Vercel or an untracked local environment file before building. Never use a service-role key. Configure the production site URL in Supabase Authentication → URL Configuration for email confirmation redirects.
 
 Open **Save across devices** in the settings area. Create an account, confirm your email and sign in. **Save week** replaces your one cloud snapshot, including profile details. **Load week** replaces the device copy. Use **Delete cloud copy** to remove the remote snapshot. Signing out leaves the browser copy in place. Use **Reset local plan** to clear it on shared devices.
+
+## Ingredient preferences
+
+Choose **Exclude foods**, search or browse the list, then **Apply to week**. This regenerates the week and its grocery list. The exclusions stay active for meal swaps, shuffles, profile edits and saved weeks. Selecting peanuts also excludes peanut butter. Use **Clear all** and apply to remove filters. When no menu is possible, the current week remains unchanged. Filters use listed ingredients only. Check labels and possible cross-contact separately for allergies.
