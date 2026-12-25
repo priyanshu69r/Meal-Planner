@@ -1,71 +1,20 @@
-Personalized Meal Planner
+# Meal Planner
 
-A responsive web application built with React and Tailwind CSS that helps users calculate their daily calorie needs based on personal metrics and health goals, then suggests a sample meal plan.
+A browser-based weekly planner built with React and Vite. The first screen shows an example. Set a dietary preference, fitness goal, age, sex, height, weight and activity level, then choose **Generate week**.
 
-✨ Features
+- Choose vegetarian (dairy allowed), non-vegetarian, eggetarian (eggs and dairy), keto (includes animal products) or vegan.
+- Browse breakfast, lunch, a snack and dinner for each day. Open any meal to see ingredients, gram weights and preparation tips. Swap one meal or shuffle the whole week.
+- Open **Grocery list** for combined quantities and a printable checklist. Check marks are temporary. Weights for grains, legumes, meat, seafood and eggs refer to cooked food. Oats, nuts and seeds use dry weights.
+- The profile and generated menu are saved in local browser storage when you generate or modify a plan. **Reset & clear saved data** removes the saved plan.
 
-Personalized Calorie Calculation: Calculates Basal Metabolic Rate (BMR) and Total Daily Energy Expenditure (TDEE) based on weight, height, age, gender, and activity level.
+## Run locally
 
-Flexible Health/Fitness Goals: Adjusts calorie targets for various goals including:
+Use Node.js 20 or 22 and npm. Run `npm install`, then `npm start`. Run `npm test` for planner checks and `npm run build` to produce a static site in `dist/`. Use `npm run preview` to inspect it locally.
 
-Maintain Weight
+## Estimates and limitations
 
-Lose Weight
+The original Mifflin–St Jeor calculation and activity multipliers estimate maintenance energy. The original goal presets adjust daily calories by 0 for maintenance, −500 for weight loss, −400 for cutting, +500 for weight gain or bulking, and +200 for lean gain or muscle building. Goals change portions. They do not predict results.
 
-Gain Weight
+The app supports adult profiles with estimated targets between 1,200 and 4,500 kcal. These are software limits. Nutrients in `src/food.mjs` are approximate values per 100 g. Calories use 4 kcal per gram of protein and net carbs and 9 per gram of fat. Ingredient rounding can shift totals. Keto menus aim for under 50 g estimated net carbs per day and may include extra macadamias. Ketosis is not guaranteed.
 
-Cutting (Fat Loss)
-
-Bulking (Mass Gain)
-
-Lean Gain (Slow, Muscle-Focused Gain)
-
-Gain Muscle (General Muscle Growth)
-
-Dietary Preferences: Filters meal suggestions based on:
-
-Non-Vegetarian
-
-Vegetarian
-
-Eggtarian
-
-Sample Meal Plan Generation: Provides a sample daily meal plan (Breakfast, Lunch, Dinner, Snacks) from a mock dataset, tailored to the calculated calorie goal and dietary preference.
-
-Responsive Design: Optimized for seamless experience across desktop, tablet, and mobile devices.
-
-Intuitive UI: Clean and user-friendly interface powered by Tailwind CSS.
-
-Input Validation: Basic validation for numerical inputs.
-
-🚀 Technologies Used
-
-React.js: Frontend library for building user interfaces.
-
-Vite: Fast development build tool for React projects.
-
-Tailwind CSS: A utility-first CSS framework for rapid and consistent styling.
-
-JavaScript (ES6+): Core programming language.
-
-📦 Project Structurepersonalized-meal-planner/ ├── public/ │ └── vite.svg ├── src/ │ ├── App.jsx # Main React component with all logic and UI │ ├── index.css # Tailwind CSS directives and font imports │ └── main.jsx # React app entry point ├── .gitignore # Specifies intentionally untracked files to ignore ├── index.html # Main HTML file ├── package.json # Project metadata and dependencies ├── postcss.config.js # PostCSS configuration for Tailwind ├── README.md # This file └── tailwind.config.js # Tailwind CSS configuration 
-🛠️ Installation and Setup
-
-To get a local copy up and running, follow these simple steps.
-
-Clone the repository (or create the files manually):
-
-git clone https://github.com/priyanshu69/personalized-meal-planner.git cd personalized-meal-planner 
-
-Install dependencies:
-
-npm install # or yarn install 
-
-Run the development server:
-
-npm run start # or yarn start 
-
-The application will open in your browser at http://localhost:5173 (or another port if 5173 is in use).
-
-💡 Future Enhancements
-
+This is a planning example for adults. It does not assess individual medical needs or screen for allergens. Check labels, use unsweetened products and choose ingredients suitable for your diet, including vegetarian cheeses and plant-based breads as needed.

@@ -1,5 +1,5 @@
 {
-  "name": "Meal-Planner",
+  "name": "meal-planner",
   "version": "0.1.0",
   "private": true,
   "homepage": "https://priyanshu69r.github.io/Meal-Planner/",
@@ -15,18 +15,12 @@
     "vite": "^5.3.1"
   },
   "scripts": {
-  "start": "react-scripts start",
-  "predeploy": "npm run build",
-  "deploy": "gh-pages -d build",
-  "build": "react-scripts build",
-  "test": "react-scripts test",
-  "eject": "react-scripts eject"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
+    "start": "vite",
+    "dev": "vite",
+    "build": "vite build --base=./",
+    "preview": "vite preview",
+    "test": "node --test",
+    "deploy": "npm run build && npx gh-pages -d dist"
   },
   "browserslist": {
     "production": [
