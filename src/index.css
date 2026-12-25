@@ -462,3 +462,34 @@ li {
     display: none;
   }
 }
+.cloud {
+  background: white;
+  border: var(--border);
+  border-radius: 14px;
+  padding: 15px 20px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.cloud summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--green);
+}
+.cloud form {
+  padding: 0;
+  border: 0;
+}
+.cloud form button {
+  width: 100%;
+}
+.cloud small:not(:empty) {
+  margin-top: 12px;
+}
+.cloud button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.cloud .pair button {
+  padding: 10px 4px;
+}

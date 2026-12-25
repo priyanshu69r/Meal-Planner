@@ -1,3 +1,4 @@
+import Cloud from "../Cloud.jsx";
 import React, { useState } from "react";
 import { diets } from "../food.mjs";
 import {
@@ -329,13 +330,22 @@ export default function App() {
         {warning && <p role="alert">{warning}</p>}
         <div className="workspace">
           <aside id="settings">
+            <Cloud
+              state={state}
+              restore={(next) => {
+                update(next);
+                setResetId((id) => id + 1);
+                setDay(0);
+                setShopping(false);
+              }}
+            />
             <Profile
               key={JSON.stringify(profile) + example + resetId}
               profile={profile}
               onSave={regenerate}
             />
             <button className="reset" onClick={clear}>
-              Reset & clear saved data
+              Reset local plan
             </button>
           </aside>
           {shopping ? (
