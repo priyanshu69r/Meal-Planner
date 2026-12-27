@@ -1,30 +1,60 @@
 # Meal Planner
 
-A browser-based weekly planner built with React and Vite. The first screen shows an example. Set a dietary preference, fitness goal, age, sex, height, weight and activity level, then choose **Generate week**.
+[Try the live planner](https://meal-planner-eta-navy.vercel.app) · [How it works](ARCHITECTURE.md)
 
-- Choose vegetarian (dairy allowed), non-vegetarian, eggetarian (eggs and dairy), keto (includes animal products) or vegan.
-- Browse breakfast, lunch, a snack and dinner for each day. Open any meal to see ingredients, gram weights and preparation tips. Swap one meal or shuffle the whole week.
-- Open **Grocery list** for combined quantities and a printable checklist. Check marks are temporary. Weights for grains, legumes, meat, seafood and eggs refer to cooked food. Oats, nuts and seeds use dry weights.
-- The profile and generated menu are saved in local browser storage when you generate or modify a plan. **Reset local plan** removes the saved plan.
+Say you want a vegetarian meal plan but don’t eat paneer. On the live site, choose **Exclude foods**, select paneer and apply it to the week. Swap Tuesday’s lunch, then open the grocery list. Paneer should stay off the list, even after the swap.
+
+The [ingredient filters and illustrated dashboard](https://github.com/priyanshu69r/Meal-Planner/pull/2) are on the live site. To run that version locally, use the branch in the setup steps below.
 
 ## Run locally
 
-Use Node.js 20 or 22 and npm. Run `npm install`, then `npm start`. Run `npm test` for planner checks and `npm run build` to produce a static site in `dist/`. Use `npm run preview` to inspect it locally.
+Use Node.js 22 and npm. Guest mode works without a Supabase account or an environment file.
 
-## Estimates and limitations
+```sh
+git clone https://github.com/priyanshu69r/Meal-Planner.git
+cd Meal-Planner
+git switch feature/ingredient-filters
+npm install
+npm start
+```
 
-The original Mifflin–St Jeor calculation and activity multipliers estimate maintenance energy. The original goal presets adjust daily calories by 0 for maintenance, −500 for weight loss, −400 for cutting, +500 for weight gain or bulking, and +200 for lean gain or muscle building. Goals change portions. They do not predict results.
+Open the local address Vite prints. Run `npm test` for the planner tests. Run `npm run build` followed by `npm run preview` to check the production build.
 
-The app supports adult profiles with estimated targets between 1,200 and 4,500 kcal. These are software limits. Nutrients in `src/food.mjs` are approximate values per 100 g. Calories use 4 kcal per gram of protein and net carbs and 9 per gram of fat. Ingredient rounding can shift totals. Keto menus aim for under 50 g estimated net carbs per day and may include extra macadamias. Ketosis is not guaranteed.
+## Test logins and cloud setup
 
-This is a planning example for adults. It does not assess individual medical needs or screen for allergens. Check labels, use unsweetened products and choose ingredients suitable for your diet, including vegetarian cheeses and plant-based breads as needed.
+**Guest demo** — Open the site and use the sample profile. No sign-in is required to generate a week, swap dishes or print a grocery list.
 
-## Optional private cloud storage
+**Account testing** — There’s no shared password. On your own Supabase instance, create a test user through **Save across devices**, confirm the email and sign in. Save a week, change a meal, then load the saved week. The original meal should return. Sign out and use **Reset local plan** on a shared device.
 
-Apply the migration in `supabase/migrations` to a Supabase project with email/password authentication. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Vercel or an untracked local environment file before building. Never use a service-role key. Configure the production site URL in Supabase Authentication → URL Configuration for email confirmation redirects.
+To enable accounts locally:
 
-Open **Save across devices** in the settings area. Create an account, confirm your email and sign in. **Save week** replaces your one cloud snapshot, including profile details. **Load week** replaces the device copy. Use **Delete cloud copy** to remove the remote snapshot. Signing out leaves the browser copy in place. Use **Reset local plan** to clear it on shared devices.
+1. Create a Supabase project with email and password authentication. Run the [migration](supabase/migrations/20261225105859_private_meal_plans.sql) in its SQL editor.
+2. Copy [.env.example](.env.example) to `.env.local`. Fill in the project URL and publishable key. Never use a service-role key in the browser.
+3. Allow the local Vite address in Supabase Auth URL Configuration. For deployment, set the production site URL and supply the same two environment variables in Vercel. Restart Vite or rebuild after changing them.
 
-## Ingredient preferences
+## Feature status
 
-Choose **Exclude foods**, search or browse the list, then **Apply to week**. This regenerates the week and its grocery list. The exclusions stay active for meal swaps, shuffles, profile edits and saved weeks. Selecting peanuts also excludes peanut butter. Use **Clear all** and apply to remove filters. When no menu is possible, the current week remains unchanged. Filters use listed ingredients only. Check labels and possible cross-contact separately for allergies.
+| Feature | Current behaviour |
+| --- | --- |
+| Weekly plan | Four meals a day across five diets and seven fitness goals. Goals change portion sizes. |
+| Exclusions | On the live branch, excluding peanuts also removes peanut butter. If a meal slot runs out of choices, the old plan stays in place. |
+| Shopping | The list adds up ingredient weights across 28 meals. Check marks are temporary. |
+| Storage | Guest changes stay in the browser. Signed-in users can manually save, load or delete one week. The database access policy was tested separately. The full email signup flow still needs a live inbox test. |
+| Next improvement | Show shopping quantities for uncooked staples. A cooked rice weight works for plating but is awkward in a grocery store. |
+
+### Reading the numbers
+
+The planner estimates daily energy using Mifflin–St Jeor, an activity multiplier and a goal adjustment. Adult profiles outside the app’s 1,200–4,500 kcal target range get a validation message. Nutrition values are estimates. Keto menus aim for under 50 g of estimated net carbs per day. Grains, legumes, meat, seafood and eggs are weighed cooked. Oats, nuts and seeds are dry.
+
+The filter only knows the ingredients listed in each recipe. Check product labels and cross-contact risks separately if you have an allergy.
+
+## AI usage log
+
+| Stage | How AI was used |
+| --- | --- |
+| Weekly planner | ChatGPT/Codex wrote substantial parts of the React interface, meal selection, portion calculations and tests from my feature requests. |
+| Deployment | Codex configured Vercel and Supabase, added the database policy and implemented account-based saving. |
+| Ingredient filters | I asked for a way to leave out specific foods. Codex implemented the picker, illustrated meals and checks for swaps and empty menus. |
+| Documentation | Codex drafted this README and the architecture notes from the source code and test results. |
+
+Meal generation runs locally with a recipe catalogue and fixed rules. It makes no AI calls.
