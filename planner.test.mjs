@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { diets } from "./src/food.mjs";
+import { diets, food } from "./src/food.mjs";
 import { sample, goals, generate, plan, swap, target } from "./src/planner.mjs";
 
 const meat = ["Salmon", "Chicken", "Prawns"];
@@ -34,7 +34,7 @@ for (const diet in diets) {
         if (diet === "Eggetarian") assert.ok(grocery.Eggs);
         if (diet === "Non-vegetarian") assert.ok(grocery.Chicken);
         for (let slot = 0; slot < 4; slot++) {
-          const changed = swap(week, 0, slot, diet);
+          const changed = swap(week, 0, slot, profile);
           assert.notEqual(changed[0][slot], week[0][slot]);
           assert.notEqual(changed[0][1], changed[0][3]);
           assert.deepEqual(changed.slice(1), week.slice(1));
@@ -62,4 +62,50 @@ test("large keto portions stay below 50 g net carbs", () => {
       assert.ok(day.totals[2] < 50);
       assert.ok(Math.abs(day.totals[0] - target(p)) < 30);
     }
+});
+
+test("every single exclusion works for every diet, including swaps and groceries", () => {
+  for (const diet of Object.keys(diets))
+    for (const item of Object.keys(food)) {
+      const profile = { ...sample, diet, excluded: [item] };
+      let week = generate(profile, 3);
+      for (let slot = 0; slot < 4; slot++) week = swap(week, 1, slot, profile);
+      const result = plan(profile, week);
+      assert.ok(!(item in result.grocery), diet + " " + item);
+      if (item === "Peanuts") assert.ok(!result.grocery["Peanut butter"]);
+    }
+});
+test("combined filters survive rotations and saved profiles", () => {
+  for (const diet of Object.keys(diets)) {
+    const profile = {
+      ...sample,
+      diet,
+      excluded: [
+        "Peanuts",
+        "Macadamias",
+        "Eggs",
+        "Paneer",
+        "Mushrooms",
+        "Rice",
+      ],
+    };
+    for (let offset = 0; offset < 14; offset++) {
+      const saved = JSON.parse(
+        JSON.stringify({ profile, week: generate(profile, offset) }),
+      );
+      const { days, grocery } = plan(saved.profile, saved.week);
+      for (const item of profile.excluded) assert.ok(!(item in grocery));
+      for (const day of days)
+        if (diet === "Keto") assert.ok(day.totals[2] < 50);
+    }
+  }
+});
+test("no matches reports an error and a single option cannot loop", () => {
+  assert.throws(
+    () => generate({ ...sample, excluded: Object.keys(food) }),
+    /No breakfast/,
+  );
+  const profile = { ...sample, excluded: ["Soy milk", "Chickpeas"] };
+  const week = generate(profile);
+  assert.equal(swap(week, 0, 0, profile), week);
 });

@@ -198,7 +198,7 @@ const lowSnacks = recipes([
 ]);
 
 // Compose two distinct main courses per day from compatible cooked proteins and sides.
-function mains(diet) {
+function mains(diet, excluded) {
   const keto = diet === "Keto";
   const proteins = {
     Vegetarian: ["Paneer", "Chickpeas", "Tofu", "Lentils", "Kidney beans"],
@@ -248,13 +248,30 @@ function mains(diet) {
     Array.from({ length: 14 }, (_, i) => {
       const protein = proteins[i % proteins.length];
       const [style, veg, method] = sides[i % 7];
-      const base = keto ? "Cauliflower" : ["Rice", "Roti", "Quinoa"][i % 3];
-      const grams = { Cauliflower: 90, Rice: 165, Roti: 80, Quinoa: 190 }[base];
+      const base = keto
+        ? excluded.has("Cauliflower")
+          ? "Courgette"
+          : "Cauliflower"
+        : ["Rice", "Roti", "Quinoa"][i % 3];
+      const grams = {
+        Courgette: 90,
+        Cauliflower: 90,
+        Rice: 165,
+        Roti: 80,
+        Quinoa: 190,
+      }[base];
       return [
         protein + " " + style + " with " + base.toLowerCase(),
-        { [protein]: 150, ...veg, [base]: grams, "Olive oil": keto ? 30 : 10 },
+        {
+          [protein]: 150,
+          ...veg,
+          [base]: grams + (veg[base] || 0),
+          ...(excluded.has("Olive oil") ? {} : { "Olive oil": keto ? 30 : 10 }),
+        },
         method +
-          " Use the oil for cooking or dressing. Serve with " +
+          (excluded.has("Olive oil")
+            ? " Serve with "
+            : " Use the oil for cooking or dressing. Serve with ") +
           base.toLowerCase() +
           ".",
       ];
@@ -262,7 +279,9 @@ function mains(diet) {
   );
 }
 
-export function menu(diet) {
+export function menu(diet, exclusions = []) {
+  const excluded = new Set(exclusions);
+  if (excluded.has("Peanuts")) excluded.add("Peanut butter");
   const keto = diet === "Keto";
   const morning = keto
     ? eggs
@@ -278,6 +297,31 @@ export function menu(diet) {
               },
         )
       : breakfast;
-  const main = mains(diet);
-  return [morning, main, keto ? lowSnacks : snacks, main];
+
+  const main = mains(diet, excluded);
+  const morningOptions = [...morning];
+  if (keto && excluded.size) {
+    morningOptions.push(
+      ...recipes([
+        ["Avocado tofu bowl", { Tofu: 160, Avocado: 120, Spinach: 45 }, mix],
+        [
+          "Paneer breakfast skillet",
+          { Paneer: 160, Mushrooms: 80, Tomato: 50 },
+          "Pan-sear paneer with diced mushrooms and tomato.",
+        ],
+        [
+          "Coconut chia bowl",
+          { Chia: 30, "Coconut milk": 170, Strawberries: 40 },
+          "Chill overnight and serve with sliced berries.",
+        ],
+      ]),
+    );
+  } else if (excluded.size && morning !== breakfast) {
+    morningOptions.push(...breakfast.filter((meal) => !morning.includes(meal)));
+  }
+  return [morningOptions, main, keto ? lowSnacks : snacks, main].map((list) =>
+    list.filter((recipe) =>
+      Object.keys(recipe.ingredients).every((item) => !excluded.has(item)),
+    ),
+  );
 }

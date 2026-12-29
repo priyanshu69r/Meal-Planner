@@ -67,7 +67,8 @@ function nutrients(ingredients) {
   return [4 * p + 4 * c + 9 * f, p, c, f];
 }
 
-function portion(recipe, calories, keto) {
+function portion(recipe, calories, keto, excluded) {
+  let side = "";
   const factor = calories / nutrients(recipe.ingredients)[0];
   const ingredients = Object.fromEntries(
     Object.entries(recipe.ingredients).map(([name, grams]) => [
@@ -86,14 +87,64 @@ function portion(recipe, calories, keto) {
         (calories - nutrients(ingredients)[0]) /
           nutrients({ Macadamias: 1 })[0],
       );
-      if (extra > 0) ingredients.Macadamias = extra;
+      if (extra > 0) {
+        if (!excluded.includes("Macadamias")) ingredients.Macadamias = extra;
+        else {
+          const missing = calories - nutrients(ingredients)[0];
+          const fat = ["Avocado", "Coconut milk", "Cheddar", "Olive oil"].find(
+            (item) =>
+              !excluded.includes(item) &&
+              nutrients(ingredients)[2] +
+                (Math.round(missing / nutrients({ [item]: 1 })[0]) *
+                  food[item][1]) /
+                  100 <=
+                12.4,
+          );
+          if (!fat) return null;
+          const grams = Math.round(missing / nutrients({ [fat]: 1 })[0]);
+          if (!ingredients[fat])
+            side = " Serve with " + fat.toLowerCase() + ".";
+          ingredients[fat] = (ingredients[fat] || 0) + grams;
+        }
+      }
     }
   }
-  return { ...recipe, ingredients, values: nutrients(ingredients) };
+  return {
+    ...recipe,
+    method: recipe.method + side,
+    ingredients,
+    values: nutrients(ingredients),
+  };
+}
+
+const shares = [0.25, 0.32, 0.13, 0.3];
+function options(profile) {
+  const choices = menu(profile.diet, profile.excluded);
+  // Lunch and dinner share indices, so both serving sizes must work.
+  if (profile.diet === "Keto" && profile.excluded?.includes("Macadamias")) {
+    const calories = target(profile);
+    for (const i of [0, 1, 2]) {
+      choices[i] = choices[i].filter((recipe) =>
+        (i === 1 ? [1, 3] : [i]).every((slot) =>
+          portion(recipe, calories * shares[slot], true, profile.excluded),
+        ),
+      );
+    }
+    choices[3] = choices[1];
+  }
+  choices.forEach((list, i) => {
+    if (!list.length)
+      throw Error(
+        "No " +
+          slots[i].toLowerCase() +
+          " options left. Allow more ingredients or change your diet.",
+      );
+  });
+  return choices;
 }
 
 export function generate(profile, offset = 0) {
-  const choices = menu(profile.diet);
+  const choices = options(profile);
   return Array.from({ length: 7 }, (_, day) =>
     choices.map(
       (list, i) =>
@@ -102,8 +153,9 @@ export function generate(profile, offset = 0) {
   );
 }
 
-export function swap(week, day, slot, diet) {
-  const size = menu(diet)[slot].length;
+export function swap(week, day, slot, profile) {
+  const size = options(profile)[slot].length;
+  if (size === 1) return week;
   const row = week[day].slice();
   do {
     row[slot] = (row[slot] + 1) % size;
@@ -113,16 +165,18 @@ export function swap(week, day, slot, diet) {
 
 export function plan(profile, week) {
   const calories = target(profile);
-  const choices = menu(profile.diet);
+  const choices = options(profile);
   const grocery = {};
   const days = week.map((row) => {
     const totals = [0, 0, 0, 0];
     const meals = row.map((index, i) => {
       const meal = portion(
         choices[i][index],
-        calories * [0.25, 0.32, 0.13, 0.3][i],
+        calories * shares[i],
         profile.diet === "Keto",
+        profile.excluded ?? [],
       );
+      meal.canSwap = choices[i].length > (i % 2 ? 2 : 1);
       meal.values.forEach((value, j) => (totals[j] += value));
       for (const [name, g] of Object.entries(meal.ingredients))
         grocery[name] = (grocery[name] || 0) + g;
